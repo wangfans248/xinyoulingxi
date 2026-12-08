@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心有灵犀 · 对词</title>
+<meta name="description" content="两人对词小游戏：每轮各写一个词，都交了才揭晓，直到写出同一个词。点开链接就能玩，不用注册。">
+<meta property="og:title" content="心有灵犀 · 来和我对词">
+<meta property="og:description" content="每轮各写一个词，都交了才揭晓，直到我们写出同一个词。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<style>
+/*
+VOICE: playful and warm, two friends trying to land on the same word
+IDEA: a zipper closing — two columns of words, row by row, until the teeth meet
+PICTURE: the round ladder: your word on the coral half, theirs on the cobalt half, a stitched seam between; the shared word lands on the seam
+COLOUR and TYPE: white or night ground; coral = you, cobalt = them, violet where they meet; ZCOOL KuaiLe for words and title, system sans for body
+LAYOUT: one centred column ≤ 760px on a full-bleed split field; title, players, ladder, input dock
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121316);--ink:light-dark(#16171b,#f1f0ec);--mute:light-dark(#62646d,#a3a5ad);
+  --line:light-dark(#d9d9de,#33353c);--card:light-dark(#ffffff,#1b1c21);
+  --a:#e5482b;--b:#2f5bff;--m:#7b3cff;
+  --ta:light-dark(#ffe9e3,#2a1712);--tb:light-dark(#e6ecff,#131b33)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow-x:clip}
+.disp{font-family:"ZCOOL KuaiLe","PingFang SC",system-ui,sans-serif;font-weight:400}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-size:24px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.dots{display:inline-flex}.dots i{width:14px;height:14px;border-radius:50%;background:var(--a)}.dots i+i{background:var(--b);margin-left:-5px;opacity:.9}
+.conn{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.conn i{width:8px;height:8px;border-radius:50%;background:#d49a00}.conn.on i{background:#1aa35b}
+.field{background:linear-gradient(90deg,var(--ta) 50%,var(--tb) 50%);padding:clamp(24px,4vw,56px) max(5vw,16px);min-height:calc(100vh - 58px)}
+.col{max-width:760px;margin:0 auto}
+h1{font-size:clamp(40px,8vw,64px);line-height:1.05;margin:0 0 10px;text-align:center;text-wrap:balance}
+.lede{text-align:center;max-width:34em;margin:0 auto 26px;font-size:17px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
+.ladder{list-style:none;margin:0;padding:8px 0;position:relative;display:grid;gap:12px}
+.ladder:empty{display:none}
+.ladder::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);transform:translateX(-1px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:10px;position:relative}
+.row>span:first-child{justify-self:end}
+.n{justify-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--ink);font-size:14px;font-weight:700}
+.w{display:inline-block;font-family:"ZCOOL KuaiLe","PingFang SC",system-ui,sans-serif;font-size:22px;line-height:1.2;padding:10px 18px;border-radius:999px;color:#fff;max-width:100%;overflow-wrap:anywhere;box-shadow:0 3px 0 color-mix(in srgb,#000 22%,transparent)}
+.w.a{background:var(--a);border-bottom-right-radius:6px}
+.w.b{background:var(--b);border-bottom-left-radius:6px}
+.w.ghost{background:transparent;border:2px dashed currentColor;box-shadow:none;font-family:inherit;font-size:15px;padding:9px 16px}
+.w.ghost.a{color:var(--a)}.w.ghost.b{color:var(--b)}
+.w.sealed{background:color-mix(in srgb,var(--b) 16%,var(--card));color:var(--b);border:2px solid var(--b);box-shadow:none;font-family:inherit;font-size:15px}
+.w.sealed.a{background:color-mix(in srgb,var(--a) 14%,var(--card));color:var(--a);border-color:var(--a)}
+.w.mine{background:color-mix(in srgb,var(--a) 14%,var(--card));color:var(--a);border:2px solid var(--a);box-shadow:none}
+.row.hit{grid-template-columns:1fr}
+.row.hit>span{justify-self:center}
+.row.hit .w{background:var(--m);font-size:clamp(28px,6vw,40px);padding:14px 30px;z-index:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.row.hit .w{animation:none}}
+.players{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-weight:700}
+.chip{padding:6px 14px;border-radius:999px;background:var(--card);border:2px solid currentColor;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.a{color:var(--a)}.chip.b{color:var(--b)}
+.round{font-size:14px;color:var(--mute);white-space:nowrap}
+.status{text-align:center;margin:18px 0 12px;font-weight:600;min-height:1.6em}
+.dock{display:flex;gap:10px;max-width:520px;margin:0 auto;background:var(--card);padding:8px;border-radius:999px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.dock input{flex:1;font:inherit;font-size:18px;border:0;background:transparent;color:var(--ink);padding:8px 14px;outline:none}
+.dock:focus-within{outline:3px solid var(--m);outline-offset:3px}
+.dock[aria-disabled=true]{opacity:.55;box-shadow:none}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.inp:focus-visible{outline:3px solid var(--m);outline-offset:3px}
+.inp{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);width:100%;max-width:240px}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:22px;margin:18px auto 0;max-width:560px;text-align:center;box-shadow:0 5px 0 var(--ink)}
+.panel p{margin:0 0 12px}
+.acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+.link{display:flex;gap:8px;margin:6px 0 12px}
+.link input{flex:1;font:inherit;font-size:14px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font-size:clamp(30px,7vw,46px);line-height:1.1;color:var(--m);margin:0 0 6px}
+.demo{background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:22px;padding:14px 8px;margin:0 auto;max-width:560px}
+.err{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;max-width:92vw;z-index:9}
+@media(max-width:600px){.w{font-size:19px;padding:8px 14px}.row{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:6px}.n{width:30px;height:30px;font-size:13px}.dock input{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand disp" href="./"><span class="dots"><i></i><i></i></span>心有灵犀</a><span class="conn" id="conn" hidden><i></i><span></span></span></header>
+<main class="field"><div class="col">
+
+<section id="home">
+  <h1 class="disp">心有灵犀</h1>
+  <p class="lede">两个人同时各说一个词，都交了才揭晓。看着之前所有的词，下一轮继续说，直到你们说出同一个词。</p>
+  <div class="demo" aria-label="一局的示例">
+    <ol class="ladder">
+      <li class="row"><span><span class="w a">猫</span></span><b class="n">1</b><span><span class="w b">飞机</span></span></li>
+      <li class="row"><span><span class="w a">翅膀</span></span><b class="n">2</b><span><span class="w b">宠物</span></span></li>
+      <li class="row hit"><span><span class="w">鹦鹉</span></span></li>
+    </ol>
+  </div>
+  <p class="note">示例：第 3 轮两人都说了「鹦鹉」</p>
+  <form class="acts" id="homeForm" style="margin-top:22px" autocomplete="off">
+    <input class="inp" id="nameHome" maxlength="16" placeholder="你的昵称" aria-label="你的昵称">
+    <button class="btn">开一局</button>
+  </form>
+  <p class="note">开局后把链接发给朋友，他点开就能加入，不用注册。</p>
+</section>
+
+<section id="room" hidden>
+  <div class="players"><span class="chip a" id="pa">你</span><span class="round" id="rd"></span><span class="chip b" id="pb">朋友</span></div>
+  <ol class="ladder" id="ladder"></ol>
+  <p class="status" id="st"></p>
+  <form class="dock" id="dock" autocomplete="off" hidden>
+    <input id="word" maxlength="30" placeholder="写一个词" aria-label="你的词" enterkeyhint="send">
+    <button class="btn" id="send">出词</button>
+  </form>
+  <div id="after"></div>
+</section>
+
+</div></main>
+<div class="err" id="err" role="status" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '');
+const clean = s => String(s || '').trim().replace(/[。．.!！?？,，、~～]+$/u, '').slice(0, 30);
+const NTFY = 'https://ntfy.sh/';
+const mem = {};
+const get = k => { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch {} return mem[k] ?? null; };
+const put = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch {} };
+const ABC = 'abcdefghijkmnpqrstuvwxyz23456789';
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b & 31]).join('');
+const TAG = new URLSearchParams(location.search).get('p') || '';
+const S = {room:null, pid:null, es:null, seen:new Set(), ev:[], live:false, loaded:false, slow:false, view:null,
+  sent:new Set(), pend:new Set(), busy:false, joined:false, loadT:null, afterKey:''};
+
+let errT;
+function toast(m){ const el = $('#err'); el.textContent = m; el.hidden = !m; clearTimeout(errT); if (m) errT = setTimeout(() => el.hidden = true, 5000); }
+const pidKey = () => `xylx:pid:${S.room}${TAG}`;
+const secKey = (g, r) => `xylx:w:${S.room}:${S.pid}:${g}:${r}`;
+const roomUrl = () => location.origin + location.pathname + '#' + S.room;
+
+/* ---------- relay ---------- */
+function openRoom(code){
+  S.es?.close(); clearTimeout(S.loadT);
+  Object.assign(S, {room:code, es:null, seen:new Set(), ev:[], live:false, loaded:false, slow:false, view:null,
+    sent:new Set(), pend:new Set(), busy:false, joined:false, afterKey:''});
+  $('#word').value = ''; $('#after').innerHTML = '';
+  if (!code) return;
+  S.pid = get(pidKey()) || (put(pidKey(), rid(8)), get(pidKey()));
+  const markLoaded = ms => { clearTimeout(S.loadT); S.loadT = setTimeout(() => { if (S.room === code) { S.loaded = true; update(); } }, ms); };
+  const es = new EventSource(`${NTFY}xylx_${code}/sse?since=all`);
+  S.es = es;
+  es.onopen = () => { S.live = true; if (!S.loaded) markLoaded(900); render(); };
+  es.onerror = () => { S.live = false; render(); };
+  es.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.event !== 'message' || !m.id || S.seen.has(m.id)) return;
+    S.seen.add(m.id);
+    let d; try { d = JSON.parse(m.message); } catch { return; }
+    if (!d || typeof d !== 'object' || typeof d.p !== 'string') return;
+    S.ev.push(d);
+    if (S.loaded) update(); else markLoaded(500);
+  };
+  setTimeout(() => { if (S.room === code && !S.loaded) { S.slow = true; render(); } }, 10000);
+}
+async function pub(d){
+  d.p = S.pid; d.at = Date.now();
+  let r;
+  try { r = await fetch(NTFY + 'xylx_' + S.room, {method:'POST', body:JSON.stringify(d)}); }
+  catch { throw new Error('发送失败，检查一下网络'); }
+  if (!r.ok) throw new Error(r.status === 429 ? '发得太快了，稍等几秒再试' : `发送失败（${r.status}）`);
+}
+
+/* ---------- state from the event log ---------- */
+function derive(){
+  const players = [], names = {}, G = {}; let gmax = 1;
+  const int = v => Number.isInteger(v) && v > 0 && v < 10000 ? v : 0;
+  for (const d of S.ev) {
+    const p = d.p.slice(0, 24);
+    if (d.t === 'hello') {
+      if (!players.includes(p) && players.length < 2) players.push(p);
+      if (players.includes(p) && typeof d.n === 'string') names[p] = d.n.slice(0, 16);
+      continue;
+    }
+    if (!players.includes(p)) continue;
+    const g = int(d.g), r = int(d.r);
+    if (!g) continue;
+    if (d.t === 'next') gmax = Math.max(gmax, g);
+    if ((d.t === 'ready' || d.t === 'word') && r) {
+      gmax = Math.max(gmax, g);
+      const y = ((G[g] ??= {})[r] ??= {ready:{}, word:{}});
+      if (d.t === 'ready') y.ready[p] = 1;
+      else if (typeof d.w === 'string' && !(p in y.word)) y.word[p] = clean(d.w);
+    }
+  }
+  const me = S.pid, seated = players.includes(me);
+  const L = seated ? me : players[0], R = seated ? players.find(x => x !== me) : players[1];
+  return {players, names, G, gmax, me, seated, L, R};
+}
+function game(D, g){
+  const x = D.G[g] || {}, rows = []; let r = 1, hit = 0;
+  while (D.L && D.R && x[r] && D.L in x[r].word && D.R in x[r].word) {
+    const a = x[r].word[D.L], b = x[r].word[D.R]; rows.push([a, b]);
+    if (norm(a) && norm(a) === norm(b)) { hit = r; break; }
+    r++;
+  }
+  const k = rows.length + 1, cur = x[k] || {ready:{}, word:{}};
+  const sent = p => !!p && (p in cur.ready || p in cur.word);
+  return {rows, hit, k, cur, lSent:sent(D.L), rSent:sent(D.R)};
+}
+const playG = D => Math.max(D.gmax, S.view || 0);
+
+/* ---------- actions ---------- */
+function act(){
+  if (!S.loaded) return;
+  const D = derive(); if (!D.seated || !D.R) return;
+  const g = playG(D), st = game(D, g); if (st.hit) return;
+  const key = `${g}:${st.k}`;
+  if (D.me in st.cur.ready && st.rSent && !(D.me in st.cur.word) && !S.sent.has(key)) {
+    const w = get(secKey(g, st.k)); if (!w) return;
+    S.sent.add(key);
+    pub({t:'word', g, r:st.k, w}).catch(e => { S.sent.delete(key); toast(e.message); setTimeout(act, 4000); });
+  }
+}
+function update(){ render(); act(); }
+
+async function submit(){
+  const w = clean($('#word').value); if (!w || S.busy || !S.loaded) return;
+  const D = derive(); if (!D.seated || !D.R) return;
+  const g = playG(D), st = game(D, g); if (st.hit) return;
+  const key = `${g}:${st.k}`;
+  put(secKey(g, st.k), w);
+  if (D.me in st.cur.ready) { $('#word').value = ''; return update(); }
+  S.busy = true; S.pend.add(key); render();
+  try { await pub({t:'ready', g, r:st.k}); $('#word').value = ''; }
+  catch (e) { S.pend.delete(key); toast(e.message); }
+  S.busy = false; update();
+}
+function askName(id){
+  const el = $('#' + id), n = el.value.trim().slice(0, 16);
+  if (!n) { toast('先写个昵称'); el.focus(); return null; }
+  put('xylx:name', n); return n;
+}
+async function create(){
+  const n = askName('nameHome'); if (!n) return;
+  const code = rid(10);
+  history.pushState(null, '', '#' + code); openRoom(code);
+  S.joined = true; render();
+  try { await pub({t:'hello', n}); } catch (e) { S.joined = false; toast(e.message); render(); }
+}
+async function join(){
+  const n = askName('nameJoin'); if (!n || S.joined) return;
+  S.joined = true; render();
+  try { await pub({t:'hello', n}); } catch (e) { S.joined = false; S.afterKey = ''; toast(e.message); render(); }
+}
+function again(){
+  const D = derive();
+  if (S.view && D.gmax > S.view) { S.view = D.gmax; return update(); }
+  S.view = D.gmax + 1; update();
+  pub({t:'next', g:S.view}).catch(e => toast(e.message));
+}
+function copy(){
+  const url = roomUrl();
+  const fallback = () => { const i = $('#lnk'); i.select(); try { document.execCommand('copy'); toast('已复制，发给朋友吧'); } catch { toast('长按链接手动复制'); } };
+  navigator.clipboard?.writeText(url).then(() => toast('已复制，发给朋友吧'), fallback) ?? fallback();
+}
+function share(){ navigator.share?.({title:'心有灵犀 · 来和我对词', text:'来和我玩对词游戏，点开就能加入：', url:roomUrl()}).catch(() => {}); }
+function be(id){ if (!id) return; put(pidKey(), id); S.pid = id; S.sent.clear(); S.pend.clear(); S.afterKey = ''; update(); }
+
+/* ---------- render ---------- */
+function setAfter(key, html){ if (S.afterKey !== key) { S.afterKey = key; $('#after').innerHTML = html; } }
+function render(){
+  const inRoom = !!S.room, c = $('#conn');
+  $('#home').hidden = inRoom; $('#room').hidden = !inRoom; c.hidden = !inRoom;
+  c.classList.toggle('on', S.live); c.lastElementChild.textContent = S.live ? '已连接' : '连接中…';
+  if (!inRoom) { const nh = $('#nameHome'); if (!nh.value && document.activeElement !== nh) nh.value = get('xylx:name') || ''; return; }
+  renderRoom();
+}
+function renderRoom(){
+  const D = derive(), dock = $('#dock'), st = $('#st'), input = $('#word'), lad = $('#ladder');
+  const nm = p => p === D.me ? '你' : (D.names[p] || '朋友');
+  $('#pa').textContent = D.L ? nm(D.L) : '…';
+  $('#pb').textContent = D.R ? nm(D.R) : '等待加入…';
+  $('#rd').textContent = '';
+  dock.hidden = true;
+  if (!S.loaded) {
+    lad.innerHTML = ''; setAfter('load', '');
+    st.textContent = S.slow ? '连不上同步服务器，检查网络后刷新试试' : '连接中…'; return;
+  }
+  if (!D.players.length && !S.joined) {
+    lad.innerHTML = ''; st.textContent = '';
+    setAfter('gone', `<div class="panel"><p>这个房间是空的，可能已经过期（房间 12 小时后失效）。</p><div class="acts"><a class="btn" href="./">开一局新的</a></div></div>`); return;
+  }
+  if (!D.seated && D.players.length < 2) {
+    lad.innerHTML = ''; st.textContent = '';
+    if (S.joined) { setAfter('joining', ''); st.textContent = '加入中…'; return; }
+    setAfter('join:' + (D.names[D.players[0]] || ''), `<div class="panel"><p><b>${esc(D.names[D.players[0]] || '朋友')}</b> 邀请你来对词</p>
+      <p class="note" style="margin:-4px 0 14px">两个人同时各写一个词，都交了才揭晓，直到写出同一个词。</p>
+      <div class="acts"><input class="inp" id="nameJoin" maxlength="16" placeholder="你的昵称" aria-label="你的昵称" value="${esc(get('xylx:name') || '')}"><button class="btn" data-act="join">加入</button></div></div>`);
+    return;
+  }
+  if (D.seated && !D.R) {
+    lad.innerHTML = ''; st.textContent = '等朋友加入…';
+    setAfter('wait', `<div class="panel"><p><b>把这个链接发给朋友</b>，他点开就能加入：</p>
+      <div class="link"><input id="lnk" readonly value="${esc(roomUrl())}" aria-label="房间链接"><button class="btn" data-act="copy">复制</button></div>
+      ${navigator.share ? '<div class="acts"><button class="btn ghost" data-act="share">分享到…</button></div>' : ''}
+      <p class="note">朋友进来后自动开始 · 房间 12 小时内有效</p></div>`);
+    return;
+  }
+  /* playing (or watching) */
+  if (S.view === null && game(D, D.gmax).hit) S.view = D.gmax;
+  const g = S.view || D.gmax, s = game(D, g);
+  let html = '';
+  s.rows.forEach(([a, b], i) => {
+    html += (i + 1 === s.hit) ? `<li class="row hit"><span><span class="w">${esc(a)}</span></span></li>`
+      : `<li class="row"><span><span class="w a">${esc(a)}</span></span><b class="n">${i + 1}</b><span><span class="w b">${esc(b)}</span></span></li>`;
+  });
+  const myWord = D.seated ? get(secKey(g, s.k)) : null;
+  const meSent = D.seated && ((s.lSent && !!myWord) || S.pend.has(`${g}:${s.k}`) || D.me in s.cur.word);
+  if (!s.hit) {
+    const left = D.seated
+      ? (meSent ? `<span class="w mine">${esc(myWord || '已出词')}</span>` : `<span class="w a ghost">你的词？</span>`)
+      : (s.lSent ? `<span class="w sealed a">已出词</span>` : `<span class="w a ghost">在想…</span>`);
+    const right = s.rSent ? `<span class="w sealed">已出词 · 未揭晓</span>` : `<span class="w b ghost">在想…</span>`;
+    html += `<li class="row"><span>${left}</span><b class="n">${s.k}</b><span>${right}</span></li>`;
+  }
+  lad.innerHTML = html;
+  $('#rd').textContent = (g > 1 ? `第 ${g} 局 · ` : '') + (s.hit ? `共 ${s.hit} 轮` : `第 ${s.k} 轮`);
+  if (!D.seated) {
+    st.textContent = s.hit ? `第 ${s.hit} 轮同频了！` : '你在旁观';
+    setAfter('spec:' + D.players.join(), `<div class="panel"><p>这局已经有两个人在玩，你在旁观。</p><p class="note" style="margin:-4px 0 12px">如果你就是其中一位、只是换了浏览器打开：</p>
+      <div class="acts">${D.players.map(p => `<button class="btn ghost" data-act="be" data-id="${esc(p)}">我是 ${esc(D.names[p] || '朋友')}</button>`).join('')}</div></div>`);
+    return;
+  }
+  if (s.hit) {
+    st.textContent = '';
+    const newer = D.gmax > g;
+    setAfter(`done:${g}:${newer}`, `<div class="panel"><p class="big disp">同频了！</p><p>第 ${s.hit} 轮，你们都说了「${esc(s.rows[s.hit - 1][0])}」</p>
+      <div class="acts"><button class="btn" data-act="again">${newer ? '对方开了新一局 · 进入' : '再来一局'}</button><a class="btn ghost" href="./">换个房间</a></div></div>`);
+    return;
+  }
+  setAfter('play', '');
+  dock.hidden = false;
+  const on = !meSent && !S.busy;
+  const was = !input.disabled;
+  input.disabled = !on; $('#send').disabled = !on; dock.setAttribute('aria-disabled', String(!on));
+  if (on && !was && document.hasFocus()) input.focus();
+  const lostWord = s.lSent && !myWord && !(D.me in s.cur.word);
+  input.placeholder = meSent ? '已出词，等揭晓' : lostWord ? '换了浏览器？重新写这一轮的词' : `第 ${s.k} 轮：写一个词`;
+  st.textContent = S.busy ? '提交中…'
+    : !meSent ? (s.rSent ? '对方已经出词了，轮到你' : s.k === 1 ? '随便说一个词，两人都交了才揭晓' : '看着上面的词，想想对方会说什么')
+    : !s.rSent ? `等 ${nm(D.R)} 出词…` : '揭晓中…（对方需要开着这个页面）';
+}
+
+/* ---------- events ---------- */
+$('#dock').addEventListener('submit', e => { e.preventDefault(); submit(); });
+$('#homeForm').addEventListener('submit', e => { e.preventDefault(); create(); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
+  ({join, again, copy, share, be})[a.dataset.act]?.(a.dataset.id);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'nameJoin' && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); join(); }
+});
+function route(){ const h = location.hash.slice(1), code = /^[a-z0-9]{6,16}$/.test(h) ? h : null; if (code !== S.room) openRoom(code); render(); }
+window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+route();
+}
+</script>
+</body>
+</html>
